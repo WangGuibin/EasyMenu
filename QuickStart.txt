@@ -1,0 +1,53 @@
+//
+//  使用示例 - EasyMenu 快速开始
+//  在 ViewController.m 中添加以下代码即可快速体验
+//
+
+#import "EasyMenu/EasyMenu.h"
+
+- (void)quickStartExample {
+    // 1. 基础按钮菜单
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    [button setTitle:@"长按我" forState:UIControlStateNormal];
+    
+    // 添加基础菜单
+    EasyMenuConfig *config = [EasyMenuConfig configWithTitle:@"操作" items:@[
+        [EasyMenuItem itemWithTitle:@"复制" 
+                              image:[EasyMenuCompatibility safeSystemImageNamed:@"doc.on.doc"] 
+                            handler:^{ NSLog(@"复制"); }],
+        [EasyMenuItem itemWithTitle:@"分享" 
+                              image:[EasyMenuCompatibility safeSystemImageNamed:@"square.and.arrow.up"] 
+                            handler:^{ NSLog(@"分享"); }]
+    ]];
+    [button em_addMenuWithConfig:config];
+    
+    // 2. 使用便捷方法
+    [button em_addCommonMenuWithCopyText:@"复制内容" 
+                             shareObject:@"分享内容" 
+                           customActions:nil];
+    
+    // 3. 动态菜单
+    [button em_addMenuWithDynamicProvider:^EasyMenuConfig * _Nullable(__kindof UIView *view) {
+        return [EasyMenuConfig configWithTitle:@"动态菜单" items:@[
+            [EasyMenuItem itemWithTitle:[NSString stringWithFormat:@"时间: %@", @([[NSDate date] timeIntervalSince1970])] 
+                                  image:nil 
+                                handler:^{ NSLog(@"显示时间"); }]
+        ]];
+    }];
+}
+
+/*
+兼容性检查:
+- 支持 iOS 13.0+
+- 自动处理系统版本兼容性
+- 安全的系统图标创建
+
+功能特性:
+✅ 基础菜单配置
+✅ 动态菜单生成  
+✅ 嵌套子菜单
+✅ UIButton 便捷方法
+✅ UITableView 扩展
+✅ 系统兼容性检查
+✅ 自动内存管理
+*/

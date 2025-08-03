@@ -1,0 +1,108 @@
+//
+//  EasyMenu 2.0 新功能示例
+//  支持 showsMenuAsPrimaryAction（点击触发菜单）
+//
+
+#import "EasyMenu/EasyMenu.h"
+
+- (void)demonstrateNewTriggerModes {
+    
+    // 1. 传统长按菜单（默认，兼容 iOS 13.0+）
+    UIButton *longPressButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [longPressButton setTitle:@"长按菜单" forState:UIControlStateNormal];
+    
+    EasyMenuConfig *longPressConfig = [EasyMenuConfig configWithTitle:@"长按菜单" items:@[
+        [EasyMenuItem itemWithTitle:@"选项1" image:nil handler:^{ NSLog(@"长按-选项1"); }],
+        [EasyMenuItem itemWithTitle:@"选项2" image:nil handler:^{ NSLog(@"长按-选项2"); }]
+    ]];
+    [longPressButton em_addMenuWithConfig:longPressConfig];
+    
+    // 2. 点击触发菜单（需要 iOS 14.0+）
+    UIButton *tapButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [tapButton setTitle:@"点击菜单" forState:UIControlStateNormal];
+    
+    EasyMenuConfig *tapConfig = [EasyMenuConfig configWithTitle:@"点击菜单" 
+                                                          items:@[
+        [EasyMenuItem itemWithTitle:@"快捷操作1" image:[EasyMenuCompatibility safeSystemImageNamed:@"star"] handler:^{ 
+            NSLog(@"点击-快捷操作1"); 
+        }],
+        [EasyMenuItem itemWithTitle:@"快捷操作2" image:[EasyMenuCompatibility safeSystemImageNamed:@"heart"] handler:^{ 
+            NSLog(@"点击-快捷操作2"); 
+        }]
+    ] triggerMode:EasyMenuTriggerModeTap];
+    [tapButton em_addMenuWithConfig:tapConfig];
+    
+    // 3. 使用便捷方法
+    UIButton *convenientButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [convenientButton setTitle:@"便捷点击菜单" forState:UIControlStateNormal];
+    
+    // 方法一：使用便捷方法直接创建
+    [convenientButton em_addTapMenuWithConfig:[EasyMenuConfig configWithTitle:@"便捷菜单" items:@[
+        [EasyMenuItem itemWithTitle:@"便捷选项" image:nil handler:^{ NSLog(@"便捷选项"); }]
+    ]]];
+    
+    // 方法二：使用通用便捷方法指定触发模式
+    UIButton *universalButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [universalButton setTitle:@"通用菜单" forState:UIControlStateNormal];
+    
+    [universalButton em_addCommonMenuWithCopyText:@"复制内容" 
+                                      shareObject:@"分享内容" 
+                                    customActions:@[
+        [EasyMenuItem itemWithTitle:@"自定义" image:nil handler:^{ NSLog(@"自定义操作"); }]
+    ] triggerMode:EasyMenuTriggerModeTap];
+    
+    // 4. 兼容性处理示例
+    UIButton *smartButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [smartButton setTitle:@"智能菜单" forState:UIControlStateNormal];
+    
+    // 智能选择触发模式：iOS 14.0+ 使用点击，否则使用长按
+    EasyMenuTriggerMode smartMode = [EasyMenuCompatibility isButtonTapMenuSupported] 
+        ? EasyMenuTriggerModeTap 
+        : EasyMenuTriggerModeLongPress;
+    
+    EasyMenuConfig *smartConfig = [EasyMenuConfig configWithTitle:@"智能菜单" 
+                                                            items:@[
+        [EasyMenuItem itemWithTitle:@"智能选项" image:nil handler:^{ NSLog(@"智能选项"); }]
+    ] triggerMode:smartMode];
+    [smartButton em_addMenuWithConfig:smartConfig];
+    
+    // 布局按钮
+    longPressButton.frame = CGRectMake(20, 100, 150, 44);
+    tapButton.frame = CGRectMake(20, 160, 150, 44);
+    convenientButton.frame = CGRectMake(20, 220, 150, 44);
+    universalButton.frame = CGRectMake(20, 280, 150, 44);
+    smartButton.frame = CGRectMake(20, 340, 150, 44);
+    
+    [self.view addSubview:longPressButton];
+    [self.view addSubview:tapButton];
+    [self.view addSubview:convenientButton];
+    [self.view addSubview:universalButton];
+    [self.view addSubview:smartButton];
+}
+
+/*
+新功能特性：
+
+✅ 触发模式选择：
+- EasyMenuTriggerModeLongPress: 长按触发（默认）
+- EasyMenuTriggerModeTap: 点击触发（iOS 14.0+）
+
+✅ 便捷方法：
+- em_addTapMenuWithConfig: 快速创建点击菜单
+- em_addLongPressMenuWithConfig: 快速创建长按菜单
+- em_addCommonMenuWithCopyText:triggerMode: 支持触发模式的通用方法
+
+✅ 自动兼容性处理：
+- iOS 14.0+ 支持点击触发
+- 低版本自动降级到长按模式
+- 非UIButton控件自动降级到长按模式
+
+✅ 兼容性检查：
+- [EasyMenuCompatibility isButtonTapMenuSupported]
+- 智能选择最佳触发模式
+
+使用建议：
+- 快捷操作使用点击触发
+- 复杂菜单使用长按触发
+- 始终提供兼容性处理
+*/
