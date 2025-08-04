@@ -107,8 +107,8 @@
 			mainGroup = CAC59DAE2E3FACFE009CCD5A;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = CAC59DB82E3FACFE009CCD5A /* Products */;
-			projectDirPath = "";
+    productRefGroup =  CAC59DAE2E3FACFE009CCD5A; /* Products */
+    			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				CAC59DB62E3FACFE009CCD5A /* EasyMenuDemo */,

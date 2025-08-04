@@ -3,8 +3,21 @@
 [![Platform](https://img.shields.io/badge/platform-iOS-blue.svg)](https://www.apple.com/ios/)
 [![Language](https://img.shields.io/badge/language-Objective--C-orange.svg)](https://developer.apple.com/documentation/objectivec)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/version-1.0.1-brightgreen.svg)](https://github.com/wangguibin/EasyMenu)
 
-`EasyMenu` 是一个基于 `UIMenu` 和 `UIContextMenuInteraction` 的轻量级封装，旨在为任何 `UIView` 提供一个极其简单、易于集成的上下文菜单（长按菜单）。
+`EasyMenu` 是一个基于 `UIMenu` 和 `UIContextMenuInteraction` 的轻量级封装，为任何 `UIView` 提供极其简单、易于集成的上下文菜单解决方案，支持预览功能和丰富的菜单样式控制。
+
+## ✨ 新功能亮点 (v1.0.1)
+
+### 🔍 预览功能 (Preview Support)
+- **长按预览**：显示自定义预览视图控制器
+- **用力按压跳转**：3D Touch/Haptic Touch 深度按压直接跳转到详情页面
+- **无缝体验**：预览到跳转的平滑过渡动画
+
+### 🎨 菜单样式控制 (Menu Styling)
+- **菜单项状态**：支持选中/未选中/混合状态显示
+- **样式属性**：破坏性操作（红色）、禁用状态（灰色不可点击）
+- **视觉反馈**：与系统原生菜单样式完全一致
 
 ## 简介
 
@@ -12,25 +25,11 @@
 
 `EasyMenu` 的诞生就是为了解决这个问题。它通过 `UIView` 的 Category 扩展，提供简洁的 API，让你只需几行代码就能为任何视图添加功能强大的静态或动态菜单，同时自动处理了所有底层的代理和生命周期管理。
 
-
-
-##  战损
-
-```bash
-Total cost:            $4.13
-Total duration (API):  43m 17.0s
-Total duration (wall): 1h 6m 14.6s
-Total code changes:    1381 lines added, 190 lines removed
-Usage by model:
-    claude-3-5-haiku:  8.6k input, 709 output, 0 cache read, 0 cache write
-       claude-sonnet:  365 input, 51.5k output, 7.8m cache read, 271.5k cache write
-```
-
-
-
 ## 特性
 
 - **简洁 API**: 使用配置类 `EasyMenuConfig` 和 `EasyMenuItem`，以声明式的方式构建菜单
+- **🆕 预览功能**: 支持长按预览和用力按压跳转，提供类似系统照片应用的体验
+- **🆕 样式控制**: 支持菜单项状态（选中/禁用）和样式（破坏性操作）控制
 - **静态与动态**: 支持一次性配置的静态菜单和根据上下文动态生成的菜单
 - **自动管理**: 无需手动处理 `UIContextMenuInteraction` 的创建、添加和代理设置
 - **轻量级**: 无任何第三方依赖，仅包含几个核心文件，易于集成
@@ -45,6 +44,14 @@ Usage by model:
 
 ## 安装
 
+### CocoaPods
+
+```ruby
+pod 'EasyMenu'
+```
+
+### 手动安装
+
 将 `EasyMenu` 文件夹下的所有 `.h` 和 `.m` 文件拖入你的 Xcode 项目中：
 
 - `EasyMenuItem.h/m`
@@ -57,7 +64,6 @@ Usage by model:
 
 在需要使用的地方，导入主头文件：
 ```objc
-pod 'EasyMenu'
 #import "EasyMenu.h"
 ```
 
@@ -74,6 +80,34 @@ pod 'EasyMenu'
 
 // 移除菜单
 - (void)em_removeMenu;
+```
+
+### 🆕 预览功能 API
+
+```objc
+// 创建带预览功能的菜单项
++ (instancetype)itemWithTitle:(NSString *)title
+                        image:(nullable UIImage *)image
+                      handler:(nullable void (^)(void))handler
+              previewProvider:(nullable UIViewController * (^)(void))previewProvider;
+
+// 创建带预览和提交处理的菜单项
++ (instancetype)itemWithTitle:(NSString *)title
+                        image:(nullable UIImage *)image
+                      handler:(nullable void (^)(void))handler
+              previewProvider:(nullable UIViewController * (^)(void))previewProvider
+                commitHandler:(nullable void (^)(UIViewController *))commitHandler;
+```
+
+### 🆕 样式控制 API
+
+```objc
+// 创建带样式的菜单项
++ (instancetype)itemWithTitle:(NSString *)title
+                        image:(nullable UIImage *)image
+                      handler:(nullable void (^)(void))handler
+                        state:(UIMenuElementState)state
+                   attributes:(UIMenuElementAttributes)attributes;
 ```
 
 ### UIButton 扩展
@@ -96,11 +130,100 @@ pod 'EasyMenu'
 
 ## 使用示例
 
-### 示例 1: 基础按钮菜单
+### 🆕 示例 1: 带预览功能的菜单
 
 ```objc
 #import "EasyMenu.h"
 
+- (void)setupPreviewMenu {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    [button setTitle:@"长按预览" forState:UIControlStateNormal];
+    [self.view addSubview:button];
+    
+    EasyMenuConfig *config = [EasyMenuConfig configWithTitle:@"预览菜单" items:@[
+        [EasyMenuItem itemWithTitle:@"查看详情"
+                              image:[EasyMenuCompatibility safeSystemImageNamed:@"eye"]
+                            handler:^{
+            NSLog(@"查看详情 - 直接操作");
+        } previewProvider:^UIViewController *{
+            // 返回预览视图控制器
+            PreviewViewController *previewVC = [[PreviewViewController alloc] 
+                                               initWithTitle:@"预览内容" 
+                                                     content:@"这是预览视图\n长按查看预览\n用力按压跳转详情"];
+            return previewVC;
+        } commitHandler:^(UIViewController *previewViewController) {
+            // 处理用力按压后的跳转
+            UINavigationController *navController = [[UINavigationController alloc] 
+                                                    initWithRootViewController:previewViewController];
+            navController.modalPresentationStyle = UIModalPresentationFormSheet;
+            
+            dispatch_async(dispatch_get_main_queue(), ^{
+                UIViewController *topVC = [self topViewController];
+                if (topVC && !topVC.presentedViewController) {
+                    [topVC presentViewController:navController animated:YES completion:nil];
+                }
+            });
+        }],
+        [EasyMenuItem itemWithTitle:@"编辑" 
+                              image:[EasyMenuCompatibility safeSystemImageNamed:@"pencil"] 
+                            handler:^{
+            NSLog(@"编辑操作");
+        }]
+    ]];
+    
+    [button em_addMenuWithConfig:config];
+}
+```
+
+### 🆕 示例 2: 样式化菜单
+
+```objc
+- (void)setupStyledMenu {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    [button setTitle:@"样式化菜单" forState:UIControlStateNormal];
+    [self.view addSubview:button];
+    
+    NSMutableArray<EasyMenuItem *> *items = [NSMutableArray array];
+    
+    // 普通菜单项
+    [items addObject:[EasyMenuItem itemWithTitle:@"普通项目" 
+                                           image:[EasyMenuCompatibility safeSystemImageNamed:@"circle"] 
+                                         handler:^{ NSLog(@"普通项目"); }]];
+    
+    // 选中状态的菜单项
+    if (@available(iOS 13.0, *)) {
+        EasyMenuItem *checkedItem = [EasyMenuItem itemWithTitle:@"已选中项目" 
+                                                          image:[EasyMenuCompatibility safeSystemImageNamed:@"checkmark.circle.fill"] 
+                                                        handler:^{ NSLog(@"已选中项目"); } 
+                                                          state:UIMenuElementStateOn 
+                                                     attributes:0];
+        [items addObject:checkedItem];
+        
+        // 禁用状态的菜单项
+        EasyMenuItem *disabledItem = [EasyMenuItem itemWithTitle:@"禁用项目" 
+                                                           image:[EasyMenuCompatibility safeSystemImageNamed:@"xmark.circle"] 
+                                                         handler:^{ NSLog(@"这不应该被调用"); } 
+                                                           state:UIMenuElementStateOff 
+                                                      attributes:UIMenuElementAttributesDisabled];
+        [items addObject:disabledItem];
+        
+        // 破坏性操作菜单项（红色）
+        EasyMenuItem *destructiveItem = [EasyMenuItem itemWithTitle:@"删除所有" 
+                                                              image:[EasyMenuCompatibility safeSystemImageNamed:@"trash.fill"] 
+                                                            handler:^{ NSLog(@"删除所有"); } 
+                                                              state:UIMenuElementStateOff 
+                                                         attributes:UIMenuElementAttributesDestructive];
+        [items addObject:destructiveItem];
+    }
+    
+    EasyMenuConfig *config = [EasyMenuConfig configWithTitle:@"样式菜单" items:items];
+    [button em_addMenuWithConfig:config];
+}
+```
+
+### 示例 3: 基础按钮菜单
+
+```objc
 - (void)setupBasicButton {
     UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
     [button setTitle:@"长按显示菜单" forState:UIControlStateNormal];
@@ -125,49 +248,6 @@ pod 'EasyMenu'
     ]];
     
     [button em_addMenuWithConfig:config];
-}
-```
-
-### 示例 2: 使用便捷方法
-
-```objc
-- (void)setupAdvancedButton {
-    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
-    [button setTitle:@"高级菜单按钮" forState:UIControlStateNormal];
-    [self.view addSubview:button];
-    
-    // 使用便捷方法
-    [button em_addCommonMenuWithCopyText:@"复制的文本内容" 
-                             shareObject:@"分享的内容" 
-                           customActions:@[
-        [EasyMenuItem itemWithTitle:@"自定义操作" 
-                              image:[EasyMenuCompatibility safeSystemImageNamed:@"star"] 
-                            handler:^{
-            NSLog(@"执行自定义操作");
-        }]
-    ]];
-}
-```
-
-### 示例 3: 表格视图菜单
-
-```objc
-- (void)setupTableView {
-    UITableView *tableView = [[UITableView alloc] initWithFrame:self.view.bounds];
-    tableView.dataSource = self;
-    [self.view addSubview:tableView];
-    
-    // 为表格启用上下文菜单
-    [tableView em_enableContextMenuWithEditHandler:^(NSIndexPath *indexPath) {
-        NSLog(@"编辑第 %ld 行", (long)indexPath.row);
-        // 实现编辑逻辑
-    } deleteHandler:^(NSIndexPath *indexPath) {
-        NSLog(@"删除第 %ld 行", (long)indexPath.row);
-        // 实现删除逻辑
-    } shareHandler:^(NSIndexPath *indexPath, id data) {
-        NSLog(@"分享第 %ld 行", (long)indexPath.row);
-        // 实现分享逻辑
-    }];
 }
 ```
 
@@ -218,14 +298,7 @@ pod 'EasyMenu'
             }],
             [EasyMenuItem itemWithTitle:@"子操作 2" image:nil handler:^{
                 NSLog(@"子操作 2");
-            }],
-            [EasyMenuItem subMenuWithTitle:@"深层菜单" 
-                                     image:nil 
-                                  children:@[
-                [EasyMenuItem itemWithTitle:@"深层操作" image:nil handler:^{
-                    NSLog(@"深层操作");
-                }]
-            ]]
+            }]
         ]]
     ]];
     
@@ -257,6 +330,8 @@ UIImage *icon = [EasyMenuCompatibility safeSystemImageNamed:@"star"];
 2. **内存管理**: EasyMenu 自动管理内存，无需手动处理
 3. **性能**: 动态菜单的 provider block 应避免耗时操作
 4. **用户体验**: 为菜单项提供合适的图标和描述性标题
+5. **🆕 预览功能**: 预览视图控制器应该轻量级，避免复杂的网络请求
+6. **🆕 样式控制**: 合理使用破坏性操作样式，仅用于删除等不可逆操作
 
 ## 常见问题
 
@@ -269,18 +344,32 @@ A: 调用 `[view em_removeMenu]` 即可。
 **Q: 动态菜单的性能如何？**
 A: 动态 provider block 只在菜单即将显示时调用，性能影响很小。但建议避免在 block 中执行耗时操作。
 
+**Q: 预览功能在模拟器上能正常工作吗？**
+A: 是的，预览功能在模拟器和真机上都能正常工作。在模拟器上可以通过长按来触发预览。
+
+**Q: 预览控制器会自动退出怎么办？**
+A: 确保在 commitHandler 中使用 `dispatch_async(dispatch_get_main_queue())` 并检查当前控制器状态，参考示例代码中的实现。
+
 ## 更新日志
 
-- **v2.0.0**: 
-  - 重构 API，简化使用方式
-  
-  - 添加 UIButton 和 UITableView 便捷扩展
-  
-  - 增强系统兼容性检查
-  
-  - 修复 actionProvider 返回类型错误
-  
-    
+### v1.0.1 (2025-08-04)
+- 🆕 添加预览功能支持 (UIContextMenuInteraction Preview)
+  - 长按预览：显示自定义预览视图控制器
+  - 用力按压跳转：3D Touch/Haptic Touch 深度按压直接跳转
+  - 支持配置级和菜单项级预览设置
+- 🆕 添加菜单样式控制功能
+  - 菜单项状态控制：支持选中/未选中/混合状态
+  - 菜单项属性控制：支持破坏性操作、禁用状态、隐藏等
+  - 与系统原生样式完全一致
+- 🔧 修复预览跳转的生命周期管理问题
+- 📚 更新 Demo 应用，展示所有新功能
+- 📖 优化文档和使用示例
+
+### v1.0.0
+- 重构 API，简化使用方式
+- 添加 UIButton 和 UITableView 便捷扩展
+- 增强系统兼容性检查
+- 修复 actionProvider 返回类型错误
 
 ## 许可证
 
