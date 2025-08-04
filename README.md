@@ -44,11 +44,6 @@
 
 ## 安装
 
-### CocoaPods
-
-```ruby
-pod 'EasyMenu'
-```
 
 ### 手动安装
 
