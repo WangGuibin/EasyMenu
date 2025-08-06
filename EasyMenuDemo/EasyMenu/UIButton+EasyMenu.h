@@ -33,6 +33,19 @@ API_AVAILABLE(ios(13.0))
 // 便捷方法：创建长按触发的菜单
 - (void)em_addLongPressMenuWithConfig:(EasyMenuConfig *)config;
 
+
+/// 快速创建选择器菜单
+/// - Parameters:
+///   - title: 标题
+///   - options: 选项
+///   - value: 默认选中的值
+///   - handler: 回调点击的下标和值
+- (void)showSelectMenuWithTitle:(NSString *)title
+                        options:(NSArray<NSString *> *)options
+                 defaultValue:(NSString *)value
+                        handler:(void(^)(NSInteger index,NSString *selectValue))handler;
+
+
 @end
 
 NS_ASSUME_NONNULL_END

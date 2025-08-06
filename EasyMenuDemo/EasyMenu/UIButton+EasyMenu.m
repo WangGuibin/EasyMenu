@@ -79,6 +79,53 @@
     [self em_addMenuWithConfig:longPressConfig];
 }
 
+
+
+/// 快速创建选择器菜单
+/// - Parameters:
+///   - title: 标题
+///   - options: 选项
+///   - value: 默认选中的值
+///   - handler: 回调点击的下标和值
+- (void)showSelectMenuWithTitle:(NSString *)title
+                        options:(NSArray<NSString *> *)options
+                 defaultValue:(NSString *)value
+                      handler:(void(^)(NSInteger index,NSString *selectValue))handler{
+    UIImage *normalImg = [EasyMenuCompatibility safeSystemImageNamed:@"circle"];
+    UIImage *selImg = [EasyMenuCompatibility safeSystemImageNamed:@"checkmark.circle.fill"];
+    NSInteger current = [options indexOfObject:value];
+    NSMutableArray<EasyMenuItem *> *styledItems = [NSMutableArray array];
+    [options enumerateObjectsUsingBlock:^(NSString * _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {
+        if (idx == current) {
+            //选中的菜单
+            EasyMenuItem *checkedItem = [EasyMenuItem itemWithTitle:obj
+                                                              image:selImg
+                                                            handler:^{
+                !handler? : handler(idx,obj);
+            }
+                                                              state:UIMenuElementStateOn
+                                                         attributes:0];
+            [styledItems addObject:checkedItem];
+        }else{
+            // 普通菜单项
+            EasyMenuItem *normalItem = [EasyMenuItem itemWithTitle:obj
+                                                             image:normalImg
+                                                           handler:^{
+                    !handler? : handler(idx,obj);
+                    [self setTitle:obj forState:UIControlStateNormal];
+                    [self em_removeMenu];
+                [self showSelectMenuWithTitle:title options:options defaultValue:obj handler:^(NSInteger index, NSString * _Nonnull selectValue) {
+                    handler(index,selectValue);
+                }];
+            }];
+            [styledItems addObject:normalItem];
+        }
+    }];
+    EasyMenuConfig *styledConfig = [EasyMenuConfig configWithTitle:title items:styledItems triggerMode:(EasyMenuTriggerModeTap)];
+    [self em_addMenuWithConfig:styledConfig];
+}
+
+
 // 辅助方法：查找当前视图控制器
 - (UIViewController *)findViewController {
     UIResponder *responder = self;

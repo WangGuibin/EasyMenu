@@ -15,7 +15,7 @@ API_AVAILABLE(ios(13.0))
 - (instancetype)initWithDynamicProvider:(DynamicMenuProvider)provider;
 
 // 暴露 interaction 以便在 Category 中使用
-@property (nonatomic, strong, readonly) UIContextMenuInteraction *interaction;
+@property (nonatomic, strong) UIContextMenuInteraction *interaction;
 
 @end
 

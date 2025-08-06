@@ -30,6 +30,7 @@
     [self setupButton];
     [self setupPreviewButtons];
     [self setupStyledMenuButton];
+    [self setupSelectDemo];
     [self setupTableView];
 }
 
@@ -227,9 +228,30 @@
     [self.view addSubview:styledHintLabel];
 }
 
+- (void)setupSelectDemo{
+    UIButton *envButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [envButton setTitle:@"选择环境" forState:UIControlStateNormal];
+    [envButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    envButton.titleLabel.font = [UIFont systemFontOfSize:16];
+    envButton.backgroundColor = [UIColor systemOrangeColor];
+    envButton.layer.cornerRadius = 8;
+    envButton.frame = CGRectMake(0, 0, 180, 44);
+    envButton.center = CGPointMake(self.view.center.x, 350);
+    [self.view addSubview:envButton];
+
+    NSArray *envArr = @[@"PRD",@"STG1",@"STG2",@"STG3",@"DEV"];
+    NSString *defaultEnv = @"DEV";
+    [envButton showSelectMenuWithTitle:@"选择环境" options:envArr defaultValue:defaultEnv handler:^(NSInteger index, NSString * _Nonnull selectValue) {
+        NSLog(@"%ld - %@",index,selectValue);
+    }];
+    
+}
+
+
+
 - (void)setupTableView {
     // UITableView 示例 (动态菜单)
-    CGFloat tableViewY = [EasyMenuCompatibility isButtonTapMenuSupported] ? 320 : 300;
+    CGFloat tableViewY = [EasyMenuCompatibility isButtonTapMenuSupported] ? 420 : 400;
     self.tableView = [[UITableView alloc] initWithFrame:CGRectMake(20, tableViewY, self.view.bounds.size.width - 40, 300) style:UITableViewStylePlain];
     self.tableView.dataSource = self;
     self.tableView.delegate = self;

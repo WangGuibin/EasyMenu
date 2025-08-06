@@ -301,6 +301,29 @@
 }
 ```
 
+### 示例6: 选择器按钮菜单
+
+```objc
+- (void)setupSelectDemo{
+    UIButton *envButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [envButton setTitle:@"选择环境" forState:UIControlStateNormal];
+    [envButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    envButton.titleLabel.font = [UIFont systemFontOfSize:16];
+    envButton.backgroundColor = [UIColor systemOrangeColor];
+    envButton.layer.cornerRadius = 8;
+    envButton.frame = CGRectMake(0, 0, 180, 44);
+    envButton.center = CGPointMake(self.view.center.x, 350);
+    [self.view addSubview:envButton];
+
+    NSArray *envArr = @[@"PRD",@"STG1",@"STG2",@"STG3",@"DEV"];
+    NSString *defaultEnv = @"DEV";
+    [envButton showSelectMenuWithTitle:@"选择环境" options:envArr defaultValue:defaultEnv handler:^(NSInteger index, NSString * _Nonnull selectValue) {
+        NSLog(@"%ld - %@",index,selectValue);
+    }];
+    
+}
+```
+
 ## 兼容性检查
 
 EasyMenu 内置了兼容性检查工具：

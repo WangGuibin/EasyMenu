@@ -41,9 +41,10 @@ static char kEasyMenuManagerKey;
             UIMenu *menu = [self createMenuFromConfig:config];
             button.menu = menu;
             button.showsMenuAsPrimaryAction = YES;
-            
+            EasyMenuManager *manager = [[EasyMenuManager alloc] initWithConfig:config];
+            manager.interaction = button.contextMenuInteraction;
             // 保存配置以便后续移除
-            objc_setAssociatedObject(self, &kEasyMenuManagerKey, config, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+            objc_setAssociatedObject(self, &kEasyMenuManagerKey, manager, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
             return;
         }
     }
